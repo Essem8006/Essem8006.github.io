@@ -1,0 +1,380 @@
+  /* ---------- Tokens: sunlit tank (light) / night tank (dark) ---------- */
+:root {
+    color-scheme: light;
+    --water-top: #A8E4DC;
+    --water-deep: #2A7A88;
+    --ray: #FFFFFF;
+    --surface: #FFFFFF;
+    --sand: #E2CC98;
+    --weed: #3E8C58;
+    --school: #CFE3E8;
+    --rock: #8FA3A0;
+    --light-intensity: 1;
+
+    --ink: #0A3440;
+    --ink-soft: #2F5D67;
+    --placard: rgba(239, 251, 249, 0.80);
+    --placard-edge: rgba(10, 52, 64, 0.14);
+    --header: rgba(222, 246, 242, 0.72);
+    --accent: #ff9743;
+    --accent-strong: #ff7300;
+    --accent-ink: #2B1300;
+
+    --serif: "Young Serif", Georgia, "Times New Roman", serif;
+    --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --water-top: #0F4B5A;
+      --water-deep: #02121A;
+      --ray: #8FE3FF;
+      --surface: #BFF3FF;
+      --sand: #6B5F45;
+      --weed: #1F5B40;
+      --school: #86AEBB;
+      --rock: #3E5256;
+      --light-intensity: 0.55;
+
+      --ink: #E3F6F3;
+      --ink-soft: #A3CBC7;
+      --placard: rgba(4, 30, 38, 0.78);
+      --placard-edge: rgba(191, 243, 255, 0.14);
+      --header: rgba(4, 30, 38, 0.68);
+      --accent: #FF9440;
+      --accent-strong: #FFAD6B;
+      --accent-ink: #2B1300;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --water-top: #0F4B5A;
+    --water-deep: #02121A;
+    --ray: #8FE3FF;
+    --surface: #BFF3FF;
+    --sand: #6B5F45;
+    --weed: #1F5B40;
+    --school: #86AEBB;
+    --rock: #3E5256;
+    --light-intensity: 0.55;
+
+    --ink: #E3F6F3;
+    --ink-soft: #A3CBC7;
+    --placard: rgba(4, 30, 38, 0.78);
+    --placard-edge: rgba(191, 243, 255, 0.14);
+    --header: rgba(4, 30, 38, 0.68);
+    --accent: #FF9440;
+    --accent-strong: #FFAD6B;
+    --accent-ink: #2B1300;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 5rem); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: linear-gradient(var(--water-top), var(--water-deep)) fixed;
+    background-color: var(--water-deep);
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 31;
+    background: var(--header);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  #tank {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+  }
+
+  a { color: inherit; cursor: pointer;}
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: calc(env(safe-area-inset-top, 0px) + 0.7rem) clamp(1rem, 4vw, 2.5rem) 0.7rem;
+    background: var(--header);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    border-bottom: 1px solid var(--placard-edge);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+  }
+  .brand svg { width: 46px; height: auto; flex: none; }
+  .brand:hover .fin-tail { transform: rotate(-12deg); }
+  .fin-tail { transform-origin: 15px 20px; transition: transform 0.25s ease; }
+  .site-header nav { display: flex; gap: clamp(0.9rem, 3vw, 1.8rem); }
+  .site-header nav a {
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.3rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  .site-header nav a:hover { border-bottom-color: var(--accent); }
+  @media (max-width: 520px) {
+    .brand span { display: none; }
+    .site-header nav .optional { display: none; }
+  }
+
+  /* ---------- Layout ---------- */
+  main { position: relative; z-index: 1; }
+  .column {
+    margin-left: clamp(1.25rem, 8vw, 8rem);
+    margin-right: clamp(3.5rem, 8vw, 8rem);
+    max-width: 38rem;
+  }
+  .zone { padding-block: 10vh; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 6rem;
+    padding-bottom: 4rem;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(3.4rem, 11vw, 8.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.5rem;
+  }
+  .hero .lede {
+    font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+    line-height: 1.5;
+    max-width: 30ch;
+    margin: 0 0 1.75rem;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+  .status .dot {
+    width: 0.7rem; height: 0.7rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .dive-hint {
+    margin-top: 3.5rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Plaques (aquarium info signs) ---------- */
+  .plaque {
+    background: var(--placard);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
+    backdrop-filter: blur(10px) saturate(1.15);
+    border: 1px solid var(--placard-edge);
+    border-radius: 14px;
+    padding: clamp(1.4rem, 3.5vw, 2.2rem);
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 4.6vw, 3rem);
+    line-height: 1.1;
+    margin: 0 0 1rem;
+  }
+  .zone-title { margin-bottom: 2rem; }
+  h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 0;
+  }
+  p { margin: 0 0 1rem; }
+  p:last-child { margin-bottom: 0; }
+
+  .species {
+    font-style: italic;
+    color: var(--ink-soft);
+    margin: 0.15rem 0 1rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.35rem 1.25rem;
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--placard-edge);
+    font-size: 0.95rem;
+  }
+  .facts dt { color: var(--ink-soft); }
+  .facts dd { margin: 0; }
+
+  .projects { display: grid; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
+  .text-link {
+    display: inline-block;
+    margin-top: 1.1rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .text-link:hover { color: var(--accent-strong); }
+
+  .skills { display: grid; gap: 1.25rem; margin: 1.25rem 0 0; }
+  .skills dt { font-weight: 600; }
+  .skills dd { margin: 0.15rem 0 0; color: var(--ink-soft); }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 600 1rem/1 var(--sans);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .socials { display: flex; flex-wrap: wrap; gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
+  .socials .text-link { margin-top: 0; }
+
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 0 3rem;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: center;
+  }
+  .ghost-btn {
+    background: none;
+    border: 1px solid var(--placard-edge);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font: 600 0.92rem/1 var(--sans);
+    cursor: pointer;
+  }
+  .ghost-btn:hover { border-color: var(--accent); }
+
+  /* ---------- Depth gauge navigation ---------- */
+  .gauge {
+    position: fixed;
+    z-index: 20;
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.9rem;
+  }
+  .readout {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--placard);
+    border: 1px solid var(--placard-edge);
+  }
+  .track {
+    position: relative;
+    height: min(52vh, 24rem);
+    width: 12rem;
+  }
+  .track::before {
+    content: "";
+    position: absolute;
+    right: 5px; top: 0; bottom: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--placard-edge);
+    background: color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  .track a {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 0.25rem 0 0.25rem 0.5rem;
+  }
+  .track a::after {
+    content: "";
+    width: 12px; height: 2px;
+    background: currentColor;
+  }
+  .track a .d { font-variant-numeric: tabular-nums; opacity: 0.8; }
+  .track a:hover, .track a[aria-current="true"] { color: var(--ink); font-weight: 600; }
+  .marker {
+    position: absolute;
+    right: 0;
+    width: 12px; height: 12px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    .track { width: 2rem; height: min(42vh, 18rem); }
+    .track a .label, .track a .d { display: none; }
+    .track a { padding: 0.5rem 0 0.5rem 0.75rem; }
+    .readout { font-size: 0.85rem; padding: 0.15rem 0.45rem; }
+  }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
