@@ -144,15 +144,15 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
   }
 
   /* Temp fish */
-  let mixers=[];
+  /*let mixers=[];
   let school2 = [];
   let mixer, fish;
   new GLTFLoader().load('assets/free.glb', (gltf) => {
       //scene.add(gltf.scene);
-      /*mixer = new THREE.AnimationMixer(gltf.scene);
+      mixer = new THREE.AnimationMixer(gltf.scene);
       console.log(gltf.animations.map(clip => clip.name));
       const clip = THREE.AnimationClip.findByName(gltf.animations, 'ArmatureAction');
-      mixer.clipAction(clip).play();*/
+      mixer.clipAction(clip).play();
 
       for (var s = 0; s < 18; s++) {
           fish = SkeletonUtils.clone(gltf.scene);
@@ -166,12 +166,12 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
           fish.scale.setScalar(rand(0.6, 0.8));
           fish.rotation.y = -Math.PI/2
           scene.add(fish);
-          /*const mixer2 = new THREE.AnimationMixer(fish);
+          const mixer2 = new THREE.AnimationMixer(fish);
           const action = mixer2.clipAction(clip);
           action.time = Math.random() * clip.duration;
           action.timeScale = 3 + Math.random() * 0.4;
           action.play();
-          mixers.push(mixer2);*/
+          mixers.push(mixer2);
           school2.push({
               fish: fish,
               cx: rand(-22, 22), cy: rand(-48, 5), cz: rand(-26, -8),
@@ -180,7 +180,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
               ph: rand(0, TAU)
           });
       }
-  });
+  });*/
 
   /* ---------- Water surface, seen from below ---------- */
   var surfTexA = surfaceTexture();
@@ -281,9 +281,9 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
     tailPivot.add(new THREE.Mesh(new THREE.ShapeGeometry(ts, 12), finMat));
 
     var ds = new THREE.Shape();
-    ds.moveTo(-0.75, 0);
+    ds.moveTo(-0.75, -0.15);
     ds.quadraticCurveTo(-0.45, 0.75, 0.4, 0);
-    ds.lineTo(-0.75, 0);
+    ds.lineTo(-0.75, -0.15);
     var dorsal = new THREE.Mesh(new THREE.ShapeGeometry(ds, 10), finMat);
     dorsal.position.set(0, 0.8, 0);
     pitch.add(dorsal);
@@ -313,8 +313,8 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
   // The orange star of the show (matches the logo)
   const test_texture = await texture_loader.loadAsync( 'assets/ai_fish2.png' );
-  var heroBodyMat = new THREE.MeshStandardMaterial( { map:test_texture, roughness: 0.42, metalness: 0.05 } );//new THREE.MeshStandardMaterial({ color: 0xF5821F, roughness: 0.42, metalness: 0.05 });
-  var heroFinMat = new THREE.MeshStandardMaterial({ color: 0xE5680F, roughness: 0.5, side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+  var heroBodyMat = new THREE.MeshStandardMaterial( { map:test_texture, roughness: 0.42, metalness: 0.05 } );
+  var heroFinMat = new THREE.MeshStandardMaterial({ map:test_texture, roughness: 0.5, side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
   var hero = makeFish(heroBodyMat, heroFinMat);
   hero.root.scale.setScalar(0.85);
   scene.add(hero.root);
@@ -475,8 +475,6 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
   var pSmooth = progress();
   var bg = new THREE.Color();
 
-  hero.root.position.set(-10,-10,-100);
-
   function frame() {
     requestAnimationFrame(frame);
     if (document.hidden) return;
@@ -546,7 +544,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
       sc.fish.yaw.rotation.y = Math.atan2(-vz, vx);
       sc.fish.tail.rotation.y = Math.sin(t * 7 + sc.ph) * 0.4;
     }
-    for (var si = 0; si < school2.length; si++) {
+    /*for (var si = 0; si < school2.length; si++) {
       var sc = school2[si], a = t * sc.w + sc.ph;
       var fr = sc.fish;
       fr.position.set(
@@ -555,10 +553,10 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
         sc.cz + sc.rz * Math.sin(a)
       );
       sc.fish.rotation.y = Math.atan2(-vz, vx);
-    }
+    }*/
 
     // Orange fish: follow the pointer, otherwise wander on the right
-    /*var pointerActive = performance.now() - pointer.last < 3500;
+    var pointerActive = performance.now() - pointer.last < 3500;
     if (pointerActive) {
       pointerWorld(target);
       target.z = 0;
@@ -577,7 +575,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
     heroVel.lerp(desired, 1 - Math.exp(-dt * 2.2));
     heroPos.addScaledVector(heroVel, dt);
     hero.root.position.copy(heroPos);
-    hero.root.position.y += Math.sin(t * 1.3) * 0.08;*/
+    hero.root.position.y += Math.sin(t * 1.3) * 0.08;
 
     var hs = Math.sqrt(heroVel.x * heroVel.x + heroVel.z * heroVel.z);
     var speed = heroVel.length();

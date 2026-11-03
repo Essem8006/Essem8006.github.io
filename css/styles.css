@@ -28,6 +28,10 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+::selection {
+    background-color: var(--accent);
+}
+
 
 *, *::before, *::after {
     box-sizing: border-box;
