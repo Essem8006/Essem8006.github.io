@@ -1,3 +1,7 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
 (async function () {
   "use strict";
 
@@ -138,6 +142,45 @@
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   }
+
+  /* Temp fish */
+  let mixers=[];
+  let school2 = [];
+  let mixer, fish;
+  new GLTFLoader().load('assets/free.glb', (gltf) => {
+      //scene.add(gltf.scene);
+      /*mixer = new THREE.AnimationMixer(gltf.scene);
+      console.log(gltf.animations.map(clip => clip.name));
+      const clip = THREE.AnimationClip.findByName(gltf.animations, 'ArmatureAction');
+      mixer.clipAction(clip).play();*/
+
+      for (var s = 0; s < 18; s++) {
+          fish = SkeletonUtils.clone(gltf.scene);
+          const tint = new THREE.Color().setHSL(Math.random(), 0.7, 0.6);
+          fish.traverse((child) => {
+              if (child.isMesh && !child.name.includes('Eye')) {
+                  child.material = child.material.clone();
+                  child.material.color.copy(tint);
+              }
+          });
+          fish.scale.setScalar(rand(0.6, 0.8));
+          fish.rotation.y = -Math.PI/2
+          scene.add(fish);
+          /*const mixer2 = new THREE.AnimationMixer(fish);
+          const action = mixer2.clipAction(clip);
+          action.time = Math.random() * clip.duration;
+          action.timeScale = 3 + Math.random() * 0.4;
+          action.play();
+          mixers.push(mixer2);*/
+          school2.push({
+              fish: fish,
+              cx: rand(-22, 22), cy: rand(-48, 5), cz: rand(-26, -8),
+              rx: rand(5, 13), rz: rand(2, 5),
+              w: rand(0.07, 0.16) * (Math.random() < 0.5 ? -1 : 1),
+              ph: rand(0, TAU)
+          });
+      }
+  });
 
   /* ---------- Water surface, seen from below ---------- */
   var surfTexA = surfaceTexture();
@@ -432,6 +475,8 @@
   var pSmooth = progress();
   var bg = new THREE.Color();
 
+  hero.root.position.set(-10,-10,-100);
+
   function frame() {
     requestAnimationFrame(frame);
     if (document.hidden) return;
@@ -501,9 +546,19 @@
       sc.fish.yaw.rotation.y = Math.atan2(-vz, vx);
       sc.fish.tail.rotation.y = Math.sin(t * 7 + sc.ph) * 0.4;
     }
+    for (var si = 0; si < school2.length; si++) {
+      var sc = school2[si], a = t * sc.w + sc.ph;
+      var fr = sc.fish;
+      fr.position.set(
+        sc.cx + sc.rx * Math.cos(a),
+        sc.cy + Math.sin(t * 0.5 + sc.ph) * 0.6,
+        sc.cz + sc.rz * Math.sin(a)
+      );
+      sc.fish.rotation.y = Math.atan2(-vz, vx);
+    }
 
     // Orange fish: follow the pointer, otherwise wander on the right
-    var pointerActive = performance.now() - pointer.last < 3500;
+    /*var pointerActive = performance.now() - pointer.last < 3500;
     if (pointerActive) {
       pointerWorld(target);
       target.z = 0;
@@ -522,7 +577,7 @@
     heroVel.lerp(desired, 1 - Math.exp(-dt * 2.2));
     heroPos.addScaledVector(heroVel, dt);
     hero.root.position.copy(heroPos);
-    hero.root.position.y += Math.sin(t * 1.3) * 0.08;
+    hero.root.position.y += Math.sin(t * 1.3) * 0.08;*/
 
     var hs = Math.sqrt(heroVel.x * heroVel.x + heroVel.z * heroVel.z);
     var speed = heroVel.length();
@@ -559,4 +614,12 @@
     renderer.render(scene, camera);
   }
   frame();
+  /*mixer._root.rotation.set(1,1,1)
+  const clock2 = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+        mixer?.update(2*clock2.getDelta());
+        //renderer.render(scene, camera);
+        const dt = clock.getDelta();
+        mixers.forEach((m) => m.update(dt));
+  });*/
 })();
