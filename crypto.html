@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text & Hex Toolkit</title>
+  <style>
+        * { box-sizing:border-box; }
+    body { margin:0; padding:32px 18px 48px; background:white; color:black; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+    main { max-width:1000px; margin:auto; }
+    h1 { margin:0 0 8px; font-size:clamp(1.8rem,4vw,2.5rem); letter-spacing:-.04em; }
+    .intro { margin:0 0 26px; color:black; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr)); gap:18px; }
+    section { background:white; border:1px solid black;padding:20px; }
+    h2 { margin:0 0 14px; font-size:1.12rem; }
+    label { display:block; margin:12px 0 6px; color:black; font-size:.9rem; font-weight:600; }
+    textarea,input,select { width:100%; border:1px solid black; background:white; color:black; padding:11px 12px; font:inherit; outline:none; }
+    textarea { min-height:100px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+    input:focus,textarea:focus,select:focus { border-color:black; }
+    input[type=number] { max-width:150px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+    .field { flex:1 1 180px; }
+    button { border:0; padding:10px 15px; background:white; color:black; font-weight:750; cursor:pointer; margin-top:12px; }
+    button.secondary { background:white; color:black; }
+    button:hover { filter:brightness(1.1); }
+    .output { margin-top:12px; }
+    .output textarea { min-height:78px; }
+    .hint { color:black; font-size:.82rem; margin:7px 0 0; }
+    .status { min-height:1.3em; margin:8px 0 0; font-size:.86rem; color:black; }
+    .status.error { color:black; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    footer { color:black; font-size:.82rem; margin-top:20px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Text &amp; Hex Toolkit</h1>
+  <p class="intro">A self-contained set of encoding and simple cipher utilities. Everything runs locally in this page.</p>
+
+  <div class="grid">
+    <section>
+      <h2>Base64 encode / decode</h2>
+      <label for="b64in">Input text, hex or Base64</label>
+      <textarea id="b64in" placeholder="Enter text or hex to encode, or Base64 to decode"></textarea>
+      <div class="actions">
+        <button id="b64encode">Encode text to Base64</button>
+        <button id="b64encodeHex" class="secondary">Encode hex to Base64</button>
+        <button id="b64decode" class="secondary">Decode Base64 to text</button>
+        <button id="b64decodeHex" class="secondary">Decode Base64 to hex</button>
+      </div>
+      <div class="output">
+        <label for="b64out">Output</label>
+        <textarea id="b64out" readonly></textarea>
+        <div class="actions">
+          <button class="secondary" data-copy="b64out" data-as="text" data-status="b64status">Copy output as text</button>
+          <button class="secondary" data-copy="b64out" data-as="hex" data-status="b64status">Copy output as hex</button>
+        </div>
+      </div>
+      <p class="status" id="b64status" aria-live="polite"></p>
+      <p class="hint">UTF-8 aware, so non-ASCII characters are supported. If Base64 decodes to binary data that isn’t readable text, use “Decode Base64 to hex”.</p>
+    </section>
+
+    <section>
+      <h2>Text ⇄ hex</h2>
+      <label for="hexIn">Text or hex bytes</label>
+      <textarea id="hexIn" placeholder="e.g. Hello world! or 48656c6c6f20776f726c6421"></textarea>
+      <div class="row">
+        <div class="field">
+          <label for="hexSep">Hex output format</label>
+          <select id="hexSep">
+            <option value="">No separator (48656c6c6f)</option>
+            <option value=" ">Space between bytes (48 65 6c 6c 6f)</option>
+            <option value="0x">0x prefix (0x48656c6c6f)</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="textToHex">Convert text to hex</button>
+        <button id="hexToText" class="secondary">Convert hex to text</button>
+      </div>
+      <div class="output">
+        <label for="hexOut">Output</label>
+        <textarea id="hexOut" readonly></textarea>
+        <div class="actions">
+          <button class="secondary" data-copy="hexOut" data-as="text" data-status="hexStatus">Copy output as text</button>
+          <button class="secondary" data-copy="hexOut" data-as="hex" data-status="hexStatus">Copy output as hex</button>
+        </div>
+      </div>
+      <p class="status" id="hexStatus" aria-live="polite"></p>
+      <p class="hint">Text is converted as UTF-8 bytes. Hex input may contain spaces, line breaks and a 0x prefix; it needs an even number of digits.</p>
+    </section>
+
+    <section>
+      <h2>Caesar cipher</h2>
+      <label for="caesarIn">Input text</label>
+      <textarea id="caesarIn" placeholder="Enter text to shift"></textarea>
+      <div class="row">
+        <div class="field">
+          <label for="shift">Shift amount</label>
+          <input id="shift" type="number" value="3" step="1">
+        </div>
+        <div class="field">
+          <label for="caesarMode">Operation</label>
+          <select id="caesarMode">
+            <option value="encode">Encrypt (forward)</option>
+            <option value="decode">Decrypt (backward)</option>
+          </select>
+        </div>
+      </div>
+      <button id="caesarRun">Apply Caesar shift</button>
+      <div class="output">
+        <label for="caesarOut">Output</label>
+        <textarea id="caesarOut" readonly></textarea>
+        <div class="actions">
+          <button class="secondary" data-copy="caesarOut" data-as="text" data-status="caesarStatus">Copy output as text</button>
+          <button class="secondary" data-copy="caesarOut" data-as="hex" data-status="caesarStatus">Copy output as hex</button>
+        </div>
+      </div>
+      <p class="status" id="caesarStatus" aria-live="polite"></p>
+      <p class="hint">Only A–Z and a–z are shifted. Case, spaces, punctuation and other characters are preserved.</p>
+    </section>
+
+    <section>
+      <h2>XOR two hex values</h2>
+      <label for="xorA">First hex value</label>
+      <textarea id="xorA" placeholder="e.g. 0a1b2c"></textarea>
+      <label for="xorB">Second hex value</label>
+      <textarea id="xorB" placeholder="e.g. ff0011"></textarea>
+      <div class="row">
+        <div class="field">
+          <label for="xorMode">When lengths differ</label>
+          <select id="xorMode">
+            <option value="pad">Left-pad the shorter value with zero bytes</option>
+            <option value="repeat">Repeat the shorter value as a key</option>
+          </select>
+        </div>
+      </div>
+      <button id="xorRun">XOR values</button>
+      <div class="output">
+        <label for="xorOut">Result (hex)</label>
+        <textarea id="xorOut" readonly></textarea>
+        <div class="actions">
+          <button class="secondary" data-copy="xorOut" data-as="text" data-status="xorStatus">Copy output as text</button>
+          <button class="secondary" data-copy="xorOut" data-as="hex" data-status="xorStatus">Copy output as hex</button>
+        </div>
+      </div>
+      <p class="status" id="xorStatus" aria-live="polite"></p>
+      <p class="hint">Whitespace and an optional 0x prefix are ignored. Values are treated as bytes. “Copy output as text” decodes the result bytes as UTF-8.</p>
+    </section>
+  </div>
+  <footer>Note: Caesar cipher and XOR are basic educational tools, not secure encryption. Base64 is an encoding, not encryption.</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const setStatus = (id, message, isError = false) => {
+    const el = $(id);
+    el.textContent = message;
+    el.classList.toggle("error", isError);
+  };
+
+  // ---------- Shared byte helpers ----------
+  const utf8Encode = text => new TextEncoder().encode(text);
+  const utf8Decode = bytes => new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+
+  // Parse a hex string into bytes. Spaces, tabs, line breaks and 0x prefixes are accepted.
+  const parseHex = value => {
+    const clean = value.replace(/0x/gi, "").replace(/\s+/g, "");
+    if (!/^[0-9a-f]*$/i.test(clean)) throw new Error("Use hexadecimal digits only (0–9, A–F).");
+    if (clean.length % 2 !== 0) throw new Error("Hex input must contain an even number of digits.");
+    return Uint8Array.from(clean.match(/.{2}/g) || [], pair => parseInt(pair, 16));
+  };
+  const toHex = (bytes, sep = "") => {
+    const pairs = Array.from(bytes, b => b.toString(16).padStart(2, "0"));
+    if (sep === "0x") return pairs.length ? "0x" + pairs.join("") : "";
+    return pairs.join(sep);
+  };
+
+  const bytesToBase64 = bytes => {
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  };
+  const base64ToBytes = value => {
+    const binary = atob(value.replace(/\s/g, ""));
+    return Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  };
+
+  // Each output remembers whether it currently holds "text" or "hex",
+  // so the copy buttons know whether a conversion is needed.
+  const setOutput = (id, value, kind) => {
+    $(id).value = value;
+    $(id).dataset.kind = kind;
+  };
+
+  // ---------- Base64 ----------
+  $("b64encode").addEventListener("click", () => {
+    try {
+      setOutput("b64out", bytesToBase64(utf8Encode($("b64in").value)), "text");
+      setStatus("b64status", "Text encoded to Base64.");
+    } catch (err) {
+      setStatus("b64status", err.message, true);
+    }
+  });
+
+  $("b64encodeHex").addEventListener("click", () => {
+    try {
+      setOutput("b64out", bytesToBase64(parseHex($("b64in").value)), "text");
+      setStatus("b64status", "Hex bytes encoded to Base64.");
+    } catch (err) {
+      setStatus("b64status", err.message, true);
+    }
+  });
+
+  $("b64decode").addEventListener("click", () => {
+    let bytes;
+    try {
+      bytes = base64ToBytes($("b64in").value);
+    } catch {
+      setStatus("b64status", "The input isn’t valid Base64.", true);
+      return;
+    }
+    try {
+      setOutput("b64out", utf8Decode(bytes), "text");
+      setStatus("b64status", "Base64 decoded to text.");
+    } catch {
+      setOutput("b64out", toHex(bytes), "hex");
+      setStatus("b64status", `Decoded ${bytes.length} bytes, but they aren’t valid UTF-8 text, so they’re shown as hex instead.`, true);
+    }
+  });
+
+  $("b64decodeHex").addEventListener("click", () => {
+    try {
+      const bytes = base64ToBytes($("b64in").value);
+      setOutput("b64out", toHex(bytes), "hex");
+      setStatus("b64status", `Base64 decoded to ${bytes.length} bytes of hex.`);
+    } catch {
+      setStatus("b64status", "The input isn’t valid Base64.", true);
+    }
+  });
+
+  // ---------- Text ⇄ hex ----------
+  $("textToHex").addEventListener("click", () => {
+    const bytes = utf8Encode($("hexIn").value);
+    setOutput("hexOut", toHex(bytes, $("hexSep").value), "hex");
+    setStatus("hexStatus", `Converted ${bytes.length} bytes to hex.`);
+  });
+
+  $("hexToText").addEventListener("click", () => {
+    try {
+      const bytes = parseHex($("hexIn").value);
+      setOutput("hexOut", utf8Decode(bytes), "text");
+      setStatus("hexStatus", "Hex converted to text.");
+    } catch (err) {
+      setOutput("hexOut", "", "text");
+      setStatus("hexStatus", err.message.includes("hexadecimal") || err.message.includes("even number")
+        ? err.message : "The hex bytes aren’t valid UTF-8 text.", true);
+    }
+  });
+
+  // ---------- Caesar cipher ----------
+  $("caesarRun").addEventListener("click", () => {
+    const rawShift = Number($("shift").value);
+    if (!Number.isFinite(rawShift) || !Number.isInteger(rawShift)) {
+      setStatus("caesarStatus", "Enter a whole-number shift amount.", true);
+      return;
+    }
+    const direction = $("caesarMode").value === "decode" ? -1 : 1;
+    const shift = ((rawShift * direction) % 26 + 26) % 26;
+    const result = [...$("caesarIn").value].map(char => {
+      const code = char.charCodeAt(0);
+      if (code >= 65 && code <= 90) return String.fromCharCode(65 + (code - 65 + shift) % 26);
+      if (code >= 97 && code <= 122) return String.fromCharCode(97 + (code - 97 + shift) % 26);
+      return char;
+    }).join("");
+    setOutput("caesarOut", result, "text");
+    setStatus("caesarStatus", `Applied ${direction < 0 ? "reverse" : "forward"} shift of ${rawShift} (normalised to ${shift}).`);
+  });
+
+  // ---------- XOR ----------
+  $("xorRun").addEventListener("click", () => {
+    try {
+      const a = parseHex($("xorA").value);
+      const b = parseHex($("xorB").value);
+      if (!a.length || !b.length) throw new Error("Enter both hex values.");
+      const length = Math.max(a.length, b.length);
+      const result = new Uint8Array(length);
+
+      if ($("xorMode").value === "repeat") {
+        const [data, key] = a.length >= b.length ? [a, b] : [b, a];
+        for (let i = 0; i < length; i++) result[i] = data[i] ^ key[i % key.length];
+      } else {
+        for (let i = 0; i < length; i++) {
+          const ai = i - (length - a.length);
+          const bi = i - (length - b.length);
+          result[i] = (ai >= 0 ? a[ai] : 0) ^ (bi >= 0 ? b[bi] : 0);
+        }
+      }
+      setOutput("xorOut", toHex(result), "hex");
+      setStatus("xorStatus", "XOR completed.");
+    } catch (err) {
+      setOutput("xorOut", "", "hex");
+      setStatus("xorStatus", err.message, true);
+    }
+  });
+
+  // ---------- Copy as text / copy as hex ----------
+  const convertForCopy = (value, kind, as) => {
+    if (kind === "hex") {
+      return as === "hex" ? toHex(parseHex(value)) : utf8Decode(parseHex(value));
+    }
+    return as === "hex" ? toHex(utf8Encode(value)) : value;
+  };
+
+  document.querySelectorAll("[data-copy]").forEach(button => {
+    const label = button.textContent;
+    button.addEventListener("click", async () => {
+      const target = $(button.dataset.copy);
+      const statusId = button.dataset.status;
+      const as = button.dataset.as;
+      if (!target.value) {
+        setStatus(statusId, "There’s no output to copy yet.", true);
+        return;
+      }
+      let text;
+      try {
+        text = convertForCopy(target.value, target.dataset.kind || "text", as);
+      } catch {
+        setStatus(statusId, "The output bytes aren’t valid UTF-8 text, so they can’t be copied as text. Copy as hex instead.", true);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied!";
+        setTimeout(() => button.textContent = label, 1200);
+        setStatus(statusId, as === "hex" ? "Output copied as hex." : "Output copied as text.");
+      } catch {
+        if (text === target.value) {
+          target.focus();
+          target.select();
+          setStatus(statusId, "Clipboard access unavailable; output selected for manual copying.", true);
+        } else {
+          setStatus(statusId, `Clipboard access unavailable. ${as === "hex" ? "Hex" : "Text"} value: ${text}`, true);
+        }
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

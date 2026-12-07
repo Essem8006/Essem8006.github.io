@@ -1,4 +1,3 @@
-  /* ---------- Tokens: sunlit tank (light) / night tank (dark) ---------- */
 :root {
     color-scheme: light;
     --water-top: #0F4B5A;
@@ -16,12 +15,10 @@
     --placard: rgba(4, 30, 38, 0.78);
     --placard-edge: rgba(191, 243, 255, 0.14);
     --header: rgba(4, 30, 38, 0.68);
-    --accent: #FF9440;
+    --accent: #A3201A; /*E8553F*/
+    --text: black;
     --accent-strong: #FFAD6B;
     --accent-ink: #2B1300;
-
-    --serif: "Young Serif", Georgia, "Times New Roman", serif;
-    --sans: "Figtree", Roboto, sans-serif;
 
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
@@ -48,27 +45,30 @@ html {
 }
 
 body {
-    margin: 0;
-    font-family: var(--sans);
+    margin: 10vh 0;
+    font-family: sans-serif, system-ui;
+    font-weight: 400;
+    font-style: normal;
     font-size: 1.0625rem;
     line-height: 1.6;
     color: var(--ink);
     background: linear-gradient(var(--water-top), var(--water-deep)) fixed;
     background-color: var(--water-deep);
     -webkit-font-smoothing: antialiased;
-}
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    height: env(safe-area-inset-top, 0px);
-    z-index: 31;
-    background: var(--header);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+
+    &::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        z-index: 31;
+        background: var(--header);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
 }
 
-#tank {
+#aquarium {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -88,45 +88,11 @@ a {
     border-radius: 4px;
 }
 
-/* ---------- Header ---------- */
-.site-header {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: calc(env(safe-area-inset-top, 0px) + 0.7rem) clamp(1rem, 4vw, 2.5rem) 0.7rem;
-    background: var(--header);
-    -webkit-backdrop-filter: blur(12px) saturate(1.2);
-    backdrop-filter: blur(12px) saturate(1.2);
-    border-bottom: 1px solid var(--placard-edge);
-
-    & nav {
-        display: flex;
-        gap: clamp(0.9rem, 3vw, 1.8rem);
-
-        & a {
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            padding: 0.3rem 0;
-            border-bottom: 2px solid transparent;
-        }
-
-        & a:hover {
-            border-bottom-color: var(--accent);
-        }
-    }
-}
-
 .brand {
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
     text-decoration: none;
-    font-family: var(--serif);
     font-size: 1.2rem;
 
     & svg {
@@ -139,6 +105,12 @@ a {
 @media (max-width: 520px) {
     .brand span { display: none; }
     .site-header nav .optional { display: none; }
+}
+
+.top-right-anchor {
+    position: absolute;
+    top: 0;
+    right: 0;
 }
 
 /* ---------- Layout ---------- */
@@ -159,8 +131,6 @@ main {
 
 /* ---------- Hero ---------- */
 .hero {
-    min-height: 100vh;
-    min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -168,7 +138,6 @@ main {
     padding-bottom: 4rem;
 
     & h1 {
-        font-family: var(--serif);
         font-weight: 400;
         font-size: clamp(3.4rem, 11vw, 8.5rem);
         line-height: 0.92;
@@ -207,26 +176,14 @@ main {
 }
 
 /* ---------- Plaques (aquarium info signs) ---------- */
-.plaque {
-    background: var(--placard);
-    -webkit-backdrop-filter: blur(10px) saturate(1.15);
-    backdrop-filter: blur(10px) saturate(1.15);
-    border: 1px solid var(--placard-edge);
-    border-radius: 14px;
-    padding: clamp(1.4rem, 3.5vw, 2.2rem);
-}
-
 h2 {
-    font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(2rem, 4.6vw, 3rem);
     line-height: 1.1;
     margin: 0 0 1rem;
 }
 
-.zone-title { margin-bottom: 2rem; }
 h3 {
-    font-family: var(--serif);
     font-weight: 400;
     font-size: 1.6rem;
     line-height: 1.2;
@@ -237,7 +194,6 @@ p { margin: 0 0 1rem; }
 p:last-child { margin-bottom: 0; }
 
 .species {
-    font-style: italic;
     color: var(--ink-soft);
     margin: 0.15rem 0 1rem;
 }
@@ -248,29 +204,16 @@ p:last-child { margin-bottom: 0; }
     margin: 1.25rem 0 0;
     padding-top: 1rem;
     border-top: 1px solid var(--placard-edge);
-    font-size: 0.95rem;
-
-    & dt {
-        color: var(--ink-soft);
-    }
+    font-size: 1.2rem;
+    color: var(--text);
 
     & dd {
         margin: 0;
+        font-weight: bold;
     }
 }
 
 .projects { display: grid; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
-.text-link {
-    display: inline-block;
-    margin-top: 1.1rem;
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-}
-.text-link:hover { color: var(--accent-strong); }
-
 .skills {
     display: grid;
     gap: 1.25rem;
@@ -286,7 +229,7 @@ p:last-child { margin-bottom: 0; }
     }
 }
 
-.actions {
+.horizontal {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -294,23 +237,7 @@ p:last-child { margin-bottom: 0; }
     margin-top: 1.5rem;
 }
 
-.btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.8rem 1.4rem;
-    border-radius: 999px;
-    border: 0;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font: 600 1rem/1 var(--sans);
-    text-decoration: none;
-    cursor: pointer;
-}
-.btn:hover { filter: brightness(1.06); }
-
 .socials { display: flex; flex-wrap: wrap; gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
-.socials .text-link { margin-top: 0; }
 
 .site-footer {
     position: relative;
@@ -323,17 +250,6 @@ p:last-child { margin-bottom: 0; }
     gap: 1rem 2rem;
     align-items: center;
 }
-
-.ghost-btn {
-    background: none;
-    border: 1px solid var(--placard-edge);
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 0.5rem 1rem;
-    font: 600 0.92rem/1 var(--sans);
-    cursor: pointer;
-}
-.ghost-btn:hover { border-color: var(--accent); }
 
 /* ---------- Depth gauge navigation ---------- */
 .gauge {
@@ -349,7 +265,6 @@ p:last-child { margin-bottom: 0; }
 }
 .readout {
     margin: 0;
-    font-family: var(--serif);
     font-size: 1.05rem;
     font-variant-numeric: tabular-nums;
     padding: 0.2rem 0.6rem;
@@ -398,16 +313,40 @@ p:last-child { margin-bottom: 0; }
 .track a 
 .track a:hover, .track a[aria-current="true"] { color: var(--ink); font-weight: 600; }
 
+
 .marker {
     position: absolute;
-    right: 0;
-    width: 12px; height: 12px;
-    margin-top: -6px;
+    right: -2px;                 /* keeps it centred on the track line (centre sits 6px from the right) */
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
     pointer-events: none;
+    background:
+        /* highlight glint, same spot as the canvas version (23,22 on a 64px canvas) */
+        radial-gradient(circle at 36% 34%, rgba(255, 255, 255, 0.95) 0 14%, transparent 17%),
+        /* the bubble: see-through middle, bright rim, soft fade at the edge */
+        radial-gradient(circle closest-side,
+            rgba(255, 255, 255, 0.06) 0%,
+            rgba(255, 255, 255, 0.22) 61%,
+            rgba(255, 255, 255, 0.95) 84%,
+            rgba(255, 255, 255, 0) 94%);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ray) 60%, transparent));
 }
+
+/* Optional: a gentle wobble, like the bubbles in the scene */
+@media (prefers-reduced-motion: no-preference) {
+    .marker {
+        animation: bubble-wobble 2.4s ease-in-out infinite;
+    }
+}
+
+@keyframes bubble-wobble {
+    0%, 100% { transform: translateX(0) scale(1, 1); }
+    25%      { transform: translateX(-1.5px) scale(1.05, 0.96); }
+    75%      { transform: translateX(1.5px) scale(0.96, 1.05); }
+}
+
 @media (max-width: 760px) {
     .track { width: 2rem; height: min(42vh, 18rem); }
     .track a .label, .track a .d { display: none; }

@@ -7,140 +7,178 @@
     <meta name="description" content="Personal portfolio of Sam Main. Cybersecurity student.">
     <link rel="icon" href="assets/favicon.ico">
     <link href="css/styles.css" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;1,400&family=Young+Serif&display=swap" rel="stylesheet">
+    <link href="css/themes/pirates.css" rel="stylesheet">
 <body>
 
-    <canvas id="tank" aria-hidden="true"></canvas>
+    <canvas id="aquarium" aria-hidden="true"></canvas>
 
-    <header class="site-header">
-        <a class="brand" href="#surface" aria-label="Rowan Hale, back to the top">
-            <img src="assets/favicon.ico" />
-            <span>Sam Main</span>
-        </a>
-        <nav aria-label="Main">
-            <a class="optional" href="#about">About</a>
-            <a href="#work">Projects</a>
-            <a href="#contact">Contact</a>
-        </nav>
-    </header>
-
-  <nav class="gauge" aria-label="Sections by depth">
-      <p class="readout"><span class="visually-hidden">Current depth </span><span id="depth">0.0</span> m</p>
-      <div class="track">
-          <span class="marker" id="marker" aria-hidden="true"></span>
-          <a href="#surface" data-target="surface"><span class="label">Surface</span><span class="d">0 m</span></a>
-          <a href="#about" data-target="about"><span class="label">About</span><span class="d"></span></a>
-          <a href="#work" data-target="work"><span class="label">Projects</span><span class="d"></span></a>
-          <a href="#contact" data-target="contact"><span class="label">Contact</span><span class="d"></span></a>
-      </div>
-  </nav>
-
-  <main>
-      <section id="surface" class="hero column">
-          <h1>Sam's Aquarium</h1>
-          <p class="lede">Hi there! My name is Sam. I'm a final year cyber security student who besides enjoying CTFs loves to unwind by running or swimming.</p>
-          <p class="status"><span class="dot" aria-hidden="true"></span>Currently looking for a graduate job</p>
-          <p class="dive-hint">Scroll down to dive deeper...</p>
-      </section>
-
-      <section id="about" class="zone column">
-          <div class="plaque">
-              <h2>About me</h2>
-              <p>I'm a cyber security student in my final year of university and currently working on a cyber essentials certification related dissertation. In my spare time though I'm working on a point to point VPN for my own personal use and at work I'm trying to get to grips with Microsoft PowerApps (eek!).</p>
-              <p>I also enjoy cyber security as a hobby through CTFs (see my Try Hack Me below) and my own security research. Outside of that I enjoy running, climbing and swimming as ways to get as far away from technology as possible!</p>
-              <dl class="facts">
-                  <dt>Based</dt><dd>North East of England, by the sea</dd>
-                  <dt>Favourite fish</dt><dd>Moorish Idol (too beautiful for me to recreate here)</dd>
-                  <dt>5k time</dt><dd>17:28</dd>
-              </dl>
-          </div>
-      </section>
-
-    <section id="work" class="zone column">
-        <h2 class="zone-title">A few projects</h2>
-        <ul class="projects">
-            <li>
-                <article class="plaque">
-                    <h3>MAC Address Monitor</h3>
-                    <p class="species">Python, Scapy, Networks</p>
-                    <p>A simple network monitoring tool using Scapy and Python to detect MAC addresses and track them between subnets. Origionally coming from a university group project, it included a whitelisting system, admin dashboard, alerts and full backend. While I worked on the network integration I am extremely grateful to the rest of the team for their contributions.</p>
-                    <dl class="facts">
-                        <dt>Contributors</dt><dd><a href="https://github.com/Arshiarpmsl">Arshia Masouleh</a>, <a href="https://github.com/jml2622">JML234</a>, <a href="https://github.com/mpursu">mpursu</a></dd>
-                        <dt>Year</dt><dd>2026</dd>
-                    </dl>
-                    <!--<a class="text-link" href="#">See project</a>-->
-                </article>
-            </li>
-        <li>
-            <article class="plaque">
-                <h3>Remote Desktop Service</h3>
-                <p class="species">Win32, C++, X-server</p>
-                <p>A precursor to my current project and the beginning of my exploration of windows app development and cross platform compatability (something I am yet to finish!).</p>
-                <dl class="facts">
-                    <dt>Contributors</dt><dd>Solo</dd>
-                    <dt>Year</dt><dd>2025</dd>
-                </dl>
-                <a class="text-link" href="https://github.com/Essem8006/RemoteDesktopService">View on GitHub</a>
-            </article>
-        </li>
-        <li>
-            <article class="plaque">
-                <h3>Hackathon App</h3>
-                <p class="species">React, Postgres</p>
-                <p>An introduction to 'vibe coding' for me and nice practise debuging some new problems for me. As vanilla a development as can be and definately my preferred web stack.</p>
-                <dl class="facts">
-                    <dt>Client</dt><dd>The Evangelical Alliance</dd>
-                    <dt>Year</dt><dd>2026</dd>
-                </dl>
-                <!--<a class="text-link" href="#">Read the case study</a>-->
-            </article>
-        </li>
-        <li>
-            <article class="plaque">
-                <h3>Pretty Little Pygames</h3>
-                <p class="species">Pygame</p>
-                <p>Included only out of personal bias! This is collection of small little pygame apps that I made when I started really gaining an interest in computing. As a result they are mainly me having fun rendering different visuals.</p>
-                <dl class="facts">
-                    <dt>Contributors</dt><dd>Solo</dd>
-                    <dt>Year</dt><dd>2024</dd>
-                </dl>
-                <a class="text-link" href="https://github.com/Essem8006/Pygame">View on GitHub</a>
-            </article>
-            </li>
-        </ul>
-    </section>
-
-    <section id="contact" class="zone column">
-        <div class="plaque">
-            <h2>Say hello</h2>
-            <p>Feel free to contact me using the email address and PGP key below. At the moment I'm looking for graduate roles but am open to talk about anything. If it's IT security I'm interested!</p>
-            <div class="actions">
-                <a class="btn" href="mailto:sam.main@mail.uk">Email me</a>
-                <ul class="socials">
-                    <li><a class="text-link" onclick="copyPGP()">PGP key</a></li>
-                    <li><a class="text-link" href="https://github.com/Essem8006">GitHub</a></li>
-                    <li><a class="text-link" href="https://tryhackme.com/p/sammain">Try Hack Me</a></li>
-                </ul>
-            </div>
+    <nav class="gauge" aria-label="Sections by depth">
+        <p class="readout"><span class="visually-hidden">Current depth </span><span id="depth">0.0</span> m</p>
+        <div class="track">
+            <span class="marker" id="marker" aria-hidden="true"></span>
+            <a href="#surface" data-target="surface"><span class="label">Surface</span><span class="d">0 m</span></a>
+            <a href="#about" data-target="about"><span class="label">About</span><span class="d"></span></a>
+            <a href="#work" data-target="work"><span class="label">Projects</span><span class="d"></span></a>
+            <a href="#contact" data-target="contact"><span class="label">Contact</span><span class="d"></span></a>
         </div>
-        <footer class="site-footer">
-            <span>Thank you for watching!</span>
-            <button class="ghost-btn" type="button" id="toTop">Back to the surface</button>
-        </footer>
-    </section>
-</main>
-<script type="importmap">
-    {
-        "imports": {
-            "three": "https://threejs.org/build/three.module.js",
-            "three/addons/": "https://threejs.org/examples/jsm/"
+    </nav>
+
+    <main>
+        <section id="surface" class="hero column box">
+            <div class="top-right-anchor">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="-125 -125 250 250" width="200" height="200" role="img" aria-label="Compass rose" style="color: #3b2410" xmlns:c2pa="http://c2pa.org/manifest">
+                    <defs>
+                        <!-- Slight wobble so the lines look hand-inked rather than vector-perfect -->
+                        <filter id="compass-ink" x="-10%" y="-10%" width="120%" height="120%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3"/>
+                            <feDisplacementMap in="SourceGraphic" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+                        </filter>
+                
+                        <!-- One long arm pointing north, split down the middle: dark half + light half -->
+                        <g id="compass-arm-major">
+                            <path d="M0 0 L0 -100 L-13 -13 Z" fill="currentColor"/>
+                            <path d="M0 0 L0 -100 L13 -13 Z" fill="currentColor" fill-opacity="0.2"/>
+                            <path d="M-13 -13 L0 -100 L13 -13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        </g>
+                
+                        <!-- Shorter arm for NE / SE / SW / NW -->
+                        <g id="compass-arm-minor">
+                            <path d="M0 0 L0 -62 L-9 -9 Z" fill="currentColor"/>
+                            <path d="M0 0 L0 -62 L9 -9 Z" fill="currentColor" fill-opacity="0.2"/>
+                            <path d="M-9 -9 L0 -62 L9 -9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                        </g>
+                    </defs>
+                
+                    <!-- Change the angle here -->
+                    <g transform="rotate(-20)" filter="url(#compass-ink)">
+                
+                        <!-- Rings: outer border, 32 tick marks (a thick dashed circle), inner border, dotted inner ring -->
+                        <circle r="92" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <circle r="88" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="1.2 16.08"/>
+                        <circle r="84" fill="none" stroke="currentColor" stroke-width="1"/>
+                        <circle r="48" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+                
+                        <!-- Intercardinal points sit behind the main ones -->
+                        <use href="#compass-arm-minor" transform="rotate(45)"/>
+                        <use href="#compass-arm-minor" transform="rotate(135)"/>
+                        <use href="#compass-arm-minor" transform="rotate(225)"/>
+                        <use href="#compass-arm-minor" transform="rotate(315)"/>
+                
+                        <!-- Cardinal points -->
+                        <use href="#compass-arm-major"/>
+                        <use href="#compass-arm-major" transform="rotate(90)"/>
+                        <use href="#compass-arm-major" transform="rotate(180)"/>
+                        <use href="#compass-arm-major" transform="rotate(270)"/>
+                
+                        <!-- Hub -->
+                        <circle r="5" fill="currentColor"/>
+                        <circle r="2" fill="#d9bf8c"/>
+                    </g>
+                </svg>
+            </div>
+            <h1>Sam's Aquarium</h1>
+            <p class="lede">Hi there! My name is Sam. I'm a final year cyber security student who besides enjoying CTFs loves to unwind by running or swimming.</p>
+            <p class="status"><span class="dot" aria-hidden="true"></span>Currently looking for a graduate job</p>
+            <p class="dive-hint">Here be fish. Scroll below...</p>
+        </section>
+
+        <section id="about" class="zone column">
+            <div class="box">
+                <h2>About me</h2>
+                <p>I'm a cyber security student in my final year of university and currently working on a cyber essentials certification related dissertation. In my spare time though I'm working on a point to point VPN for my own personal use and at work I'm trying to get to grips with Microsoft PowerApps (eek!).</p>
+                <p>I also enjoy cyber security as a hobby through CTFs (see my Try Hack Me below) and my own security research. Outside of that I enjoy running, climbing and swimming as ways to get as far away from technology as possible!</p>
+                <dl class="facts">
+                    <dt>Based</dt><dd>North East of England, by the sea</dd>
+                    <dt>Favourite fish</dt><dd>Moorish Idol / Angelfish</dd>
+                    <dt>5k time</dt><dd>17:28</dd>
+                </dl>
+            </div>
+        </section>
+
+        <section id="work" class="zone column">
+            <ul class="projects">
+                <li>
+                    <article class="box">
+                        <h2>My Projects</h2>
+                        <h3>MAC Address Monitor</h3>
+                        <p class="species">Python, Scapy, Networks</p>
+                        <p>A simple network monitoring tool using Scapy and Python to detect MAC addresses and track them between subnets. Origionally coming from a university group project, it included a whitelisting system, admin dashboard, alerts and full backend. While I worked on the network integration I am extremely grateful to the rest of the team for their contributions.</p>
+                        <dl class="facts">
+                            <dt>Contributors</dt><dd><a href="https://github.com/Arshiarpmsl">Arshia Masouleh</a>, <a href="https://github.com/jml2622">JML234</a>, <a href="https://github.com/mpursu">mpursu</a></dd>
+                            <dt>Year</dt><dd>2026</dd>
+                        </dl>
+                        <!--<a class="link" href="#">See project</a>-->
+                    </article>
+                </li>
+                <li>
+                    <article class="box">
+                        <h3>Remote Desktop Service</h3>
+                        <p class="species">Win32, C++, X-server</p>
+                        <p>A precursor to my current project and the beginning of my exploration of windows app development and cross platform compatability (something I am yet to finish!).</p>
+                        <dl class="facts">
+                            <dt>Contributors</dt><dd>Solo</dd>
+                            <dt>Year</dt><dd>2025</dd>
+                        </dl>
+                        <a class="link" href="https://github.com/Essem8006/RemoteDesktopService">View on GitHub</a>
+                    </article>
+                </li>
+                <li>
+                    <article class="box">
+                        <h3>Hackathon App</h3>
+                        <p class="species">React, Postgres</p>
+                        <p>An introduction to 'vibe coding' for me and nice practise debuging some new problems for me. As vanilla a development as can be and definately my preferred web stack.</p>
+                        <dl class="facts">
+                            <dt>Client</dt><dd>The Evangelical Alliance</dd>
+                            <dt>Year</dt><dd>2026</dd>
+                        </dl>
+                        <!--<a class="link" href="#">Read the case study</a>-->
+                    </article>
+                </li>
+                <li>
+                    <article class="box">
+                        <h3>Pretty Little Pygames</h3>
+                        <p class="species">Pygame</p>
+                        <p>Included only out of personal bias! This is collection of small little pygame apps that I made when I started really gaining an interest in computing. As a result they are mainly me having fun rendering different visuals.</p>
+                        <dl class="facts">
+                            <dt>Contributors</dt><dd>Solo</dd>
+                            <dt>Year</dt><dd>2024</dd>
+                        </dl>
+                        <a class="link" href="https://github.com/Essem8006/Pygame">View on GitHub</a>
+                    </article>
+                </li>
+            </ul>
+        </section>
+
+        <section id="contact" class="zone column">
+            <div class="box">
+                <h2>Say Hello</h2>
+                <p>Feel free to contact me using the email address and PGP key below. At the moment I'm looking for graduate roles but am open to talk about anything. If it's IT security I'm interested!</p>
+                <div class="horizontal">
+                    <a class="button1" href="mailto:sam.main@mail.uk">Contact me</a>
+                    <ul class="socials">
+                        <li><a class="link" onclick="copyPGP()">PGP key</a></li>
+                        <li><a class="link" href="https://github.com/Essem8006">GitHub</a></li>
+                        <li><a class="link" href="https://tryhackme.com/p/sammain">Try Hack Me</a></li>
+                        <li><a class="link" href="https://www.linkedin.com/in/sam-main-40ba89439/">LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <footer class="site-footer">
+                <span>Thank you for visiting!</span>
+                <button class="button2" type="button" id="toTop">Activate buoyancy</button>
+            </footer>
+        </section>
+    </main>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://threejs.org/build/three.module.js",
+                "three/addons/": "https://threejs.org/examples/jsm/"
+            }
         }
-    }
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/main.js" type="module"></script>
-<script src="js/copyPGP.js"></script>
+    </script>
+    <!--https://cdnjs.cloudflare.com/ajax/libs/three.js/0.187.0/three.module.js-->
+    <script src="js/main.js" type="module"></script>
+    <script src="js/copyPGP.js"></script>
 </body>
 </html>

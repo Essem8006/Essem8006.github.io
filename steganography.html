@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Channel Viewer</title>
+  <style>
+        * { box-sizing:border-box; }
+    body { margin:0; padding:32px 18px 48px; background:white; color:black; font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+    main { max-width:1000px; margin:auto; }
+    h1 { margin:0 0 8px; font-size:clamp(1.8rem,4vw,2.5rem); letter-spacing:-.04em; }
+    .intro { margin:0 0 26px; color:black; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr)); gap:18px; margin-top:18px; }
+    section { background:white; border:1px solid black;padding:20px; }
+    h2 { margin:0 0 14px; font-size:1.12rem; }
+    label { display:block; margin:12px 0 6px; color:black; font-size:.9rem; font-weight:600; }
+    input,select { width:100%; border:1px solid black; background:white; color:black; padding:11px 12px; font:inherit; outline:none; }
+    input:focus,select:focus { border-color:black; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+    .field { flex:1 1 180px; }
+    .check { display:flex; gap:8px; align-items:center; margin:12px 0 0; font-weight:600; font-size:.9rem; }
+    .check input { width:auto; }
+    .drop { border:1px dashed black; padding:22px; text-align:center; margin-top:12px; }
+    .drop.over { border-style:solid; }
+    .hint { color:black; font-size:.82rem; margin:7px 0 0; }
+    .status { min-height:1.3em; margin:8px 0 0; font-size:.86rem; color:black; }
+    .status.error { color:black; font-weight:600; }
+    .frame { border:1px solid black; overflow:auto; max-height:70vh; }
+    .checker { background-color:white; background-image:
+      linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),
+      linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%);
+      background-size:16px 16px; background-position:0 0,8px 8px; }
+    canvas { display:block; max-width:100%; height:auto; image-rendering:auto; cursor:crosshair; }
+    .pixelated canvas { image-rendering:pixelated; }
+    .readout { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.86rem; margin:8px 0 0; min-height:1.3em; }
+    .stats { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.82rem; margin:8px 0 0; }
+    [hidden] { display:none !important; }
+    footer { color:black; font-size:.82rem; margin-top:20px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Image Channel Viewer</h1>
+  <p class="intro">Upload an image to see its red, green, blue and alpha channels separately. Everything runs locally in this page; the image is never uploaded anywhere.</p>
+
+  <section>
+    <h2>Choose an image</h2>
+    <label for="file">Image file</label>
+    <input id="file" type="file" accept="image/*">
+    <div class="drop" id="drop">Or drop an image here</div>
+    <div class="row">
+      <div class="field">
+        <label for="mode">Show channels as</label>
+        <select id="mode">
+          <option value="gray">Greyscale (brightness = channel value)</option>
+          <option value="tint">Tinted (red, green or blue only)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stretch">Contrast</label>
+        <select id="stretch">
+          <option value="none">Actual values</option>
+          <option value="stretch">Stretch each channel to full range</option>
+        </select>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="pixelated"> Show pixels sharply when enlarged</label>
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="hint">Hover over or tap any image to read the exact RGBA values of that pixel. Stretching contrast makes faint differences visible, such as data hidden in a channel with a very narrow range.</p>
+  </section>
+
+  <div id="results" hidden>
+    <section style="margin-top:18px">
+      <h2>Original</h2>
+      <div class="frame checker"><canvas id="c-orig"></canvas></div>
+      <p class="readout" id="readout">Hover over an image to inspect a pixel.</p>
+      <p class="stats" id="info"></p>
+    </section>
+
+    <div class="grid" id="channels">
+      <section>
+        <h2>Red channel</h2>
+        <div class="frame"><canvas id="c-r"></canvas></div>
+        <p class="stats" id="s-r"></p>
+      </section>
+      <section>
+        <h2>Green channel</h2>
+        <div class="frame"><canvas id="c-g"></canvas></div>
+        <p class="stats" id="s-g"></p>
+      </section>
+      <section>
+        <h2>Blue channel</h2>
+        <div class="frame"><canvas id="c-b"></canvas></div>
+        <p class="stats" id="s-b"></p>
+      </section>
+      <section>
+        <h2>Alpha channel</h2>
+        <div class="frame"><canvas id="c-a"></canvas></div>
+        <p class="stats" id="s-a"></p>
+        <p class="hint">White is fully opaque, black is fully transparent.</p>
+      </section>
+    </div>
+
+    <section style="margin-top:18px">
+      <h2>Custom pixel function</h2>
+      <p class="hint">Enter a JavaScript function expression. It is called once for every pixel with (r, g, b, a, x, y), where colour and alpha values are 0–255 and x/y are pixel coordinates. Return [r, g, b, a] or {r, g, b, a}.</p>
+      <label for="pixel-function">JavaScript function</label>
+      <textarea id="pixel-function" rows="5" spellcheck="false" style="width:100%; border:1px solid black; background:white; color:black; padding:11px 12px; font: .9rem/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;">(r, g, b, a, x, y) => [255 - r, 255 - g, 255 - b, a]</textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="apply-function" type="button">Apply function</button>
+        <button id="reset-function" type="button">Reset to original</button>
+      </div>
+      <p class="status" id="function-status" aria-live="polite"></p>
+      <div class="frame checker"><canvas id="c-custom"></canvas></div>
+      <p class="hint">The function is applied to a fresh copy of the original image each time, not to the previously processed result.</p>
+    </section>
+  </div>
+
+  <footer>Note: browsers decode images to 8-bit RGBA, so colour profiles and higher bit depths may be converted before the channels are shown.</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const setStatus = (message, isError = false) => {
+    $("status").textContent = message;
+    $("status").classList.toggle("error", isError);
+  };
+
+  const channels = [
+    { key: "r", index: 0, name: "Red" },
+    { key: "g", index: 1, name: "Green" },
+    { key: "b", index: 2, name: "Blue" },
+    { key: "a", index: 3, name: "Alpha" }
+  ];
+
+  let source = null;   // ImageData of the original
+  let fileName = "";
+
+  const loadFile = file => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setStatus("That file isn’t an image. Choose a PNG, JPEG, GIF, WebP or similar.", true);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) {
+        setStatus("The image has no size and can’t be shown.", true);
+        return;
+      }
+      const canvas = $("c-orig");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0);
+      try {
+        source = ctx.getImageData(0, 0, w, h);
+      } catch {
+        setStatus("The browser wouldn’t let this page read the image’s pixels.", true);
+        return;
+      }
+      fileName = file.name;
+      $("results").hidden = false;
+      render();
+      resetCustomImage();
+      setStatus(`Loaded ${file.name}.`);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      setStatus("This image couldn’t be decoded. Try a different file or format.", true);
+    };
+    img.src = url;
+  };
+
+  const render = () => {
+    if (!source) return;
+    const { width: w, height: h, data } = source;
+    const tint = $("mode").value === "tint";
+    const stretch = $("stretch").value === "stretch";
+
+    // Count transparent pixels for the info line.
+    let transparent = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] < 255) transparent++;
+    $("info").textContent =
+      `${fileName} · ${w} × ${h} px · ${(w * h).toLocaleString()} pixels · ` +
+      (transparent ? `${transparent.toLocaleString()} not fully opaque` : "fully opaque");
+
+    for (const ch of channels) {
+      // Find the range of values in this channel.
+      let min = 255, max = 0, sum = 0;
+      for (let i = ch.index; i < data.length; i += 4) {
+        const v = data[i];
+        if (v < min) min = v;
+        if (v > max) max = v;
+        sum += v;
+      }
+      const mean = sum / (w * h);
+      const range = max - min;
+
+      const canvas = $("c-" + ch.key);
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      const out = ctx.createImageData(w, h);
+      const o = out.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        let v = data[i + ch.index];
+        if (stretch) v = range ? Math.round((v - min) * 255 / range) : 0;
+        if (tint && ch.key !== "a") {
+          o[i] = ch.key === "r" ? v : 0;
+          o[i + 1] = ch.key === "g" ? v : 0;
+          o[i + 2] = ch.key === "b" ? v : 0;
+        } else {
+          o[i] = o[i + 1] = o[i + 2] = v;
+        }
+        o[i + 3] = 255;
+      }
+      ctx.putImageData(out, 0, 0);
+
+      $("s-" + ch.key).textContent =
+        `min ${min} · max ${max} · mean ${mean.toFixed(1)}` +
+        (stretch && range && range < 255 ? ` · stretched ×${(255 / range).toFixed(2)}` : "") +
+        (range === 0 ? " · every pixel has the same value" : "");
+    }
+  };
+
+
+  const setFunctionStatus = (message, isError = false) => {
+    $("function-status").textContent = message;
+    $("function-status").classList.toggle("error", isError);
+  };
+
+  const applyPixelFunction = () => {
+    if (!source) return;
+    try {
+      // The input must be a JavaScript function expression, such as:
+      // (r, g, b, a, x, y) => [255-r, 255-g, 255-b, a]
+      const transform = new Function('"use strict"; return (' + $("pixel-function").value + ');')();
+      if (typeof transform !== "function") {
+        throw new Error("Enter a function expression, such as (r, g, b, a) => [r, g, b, a].");
+      }
+
+      const { width: w, height: h, data } = source;
+      const canvas = $("c-custom");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      const out = ctx.createImageData(w, h);
+      const result = out.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const pixel = i / 4;
+        const x = pixel % w;
+        const y = Math.floor(pixel / w);
+        const value = transform(data[i], data[i + 1], data[i + 2], data[i + 3], x, y);
+
+        let r, g, b, a;
+        if (Array.isArray(value)) {
+          [r, g, b, a] = value;
+        } else if (value && typeof value === "object") {
+          ({ r, g, b, a } = value);
+        } else {
+          throw new Error("The function must return [r, g, b, a] or {r, g, b, a}.");
+        }
+
+        if (![r, g, b, a].every(Number.isFinite)) {
+          throw new Error(`Invalid pixel result at x=${x}, y=${y}. Return four finite numbers.`);
+        }
+        result[i] = r;
+        result[i + 1] = g;
+        result[i + 2] = b;
+        result[i + 3] = a;
+      }
+
+      ctx.putImageData(out, 0, 0);
+      setFunctionStatus(`Applied function to ${((w * h)).toLocaleString()} pixels.`);
+    } catch (error) {
+      setFunctionStatus(error.message || "Could not apply that function.", true);
+    }
+  };
+
+  const resetCustomImage = () => {
+    if (!source) return;
+    const canvas = $("c-custom");
+    canvas.width = source.width;
+    canvas.height = source.height;
+    canvas.getContext("2d").putImageData(source, 0, 0);
+    setFunctionStatus("Showing the original image.");
+  };
+
+  // Pixel readout on hover / tap for any canvas.
+  const readPixel = (canvas, clientX, clientY) => {
+    if (!source) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((clientX - rect.left) * source.width / rect.width);
+    const y = Math.floor((clientY - rect.top) * source.height / rect.height);
+    if (x < 0 || y < 0 || x >= source.width || y >= source.height) return;
+    const i = (y * source.width + x) * 4;
+    const [r, g, b, a] = source.data.slice(i, i + 4);
+    const hex = [r, g, b, a].map(v => v.toString(16).padStart(2, "0")).join("");
+    $("readout").textContent = `x ${x}, y ${y} → R ${r}  G ${g}  B ${b}  A ${a}  (#${hex})`;
+  };
+
+  document.querySelectorAll("canvas").forEach(canvas => {
+    canvas.addEventListener("pointermove", e => readPixel(canvas, e.clientX, e.clientY));
+    canvas.addEventListener("pointerdown", e => readPixel(canvas, e.clientX, e.clientY));
+  });
+
+  $("file").addEventListener("change", e => loadFile(e.target.files[0]));
+  $("mode").addEventListener("change", render);
+  $("stretch").addEventListener("change", render);
+  $("apply-function").addEventListener("click", applyPixelFunction);
+  $("reset-function").addEventListener("click", resetCustomImage);
+  $("pixelated").addEventListener("change", e => {
+    document.querySelector("main").classList.toggle("pixelated", e.target.checked);
+  });
+
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach(type => drop.addEventListener(type, e => {
+    e.preventDefault();
+    drop.classList.add("over");
+  }));
+  ["dragleave", "drop"].forEach(type => drop.addEventListener(type, e => {
+    e.preventDefault();
+    drop.classList.remove("over");
+  }));
+  drop.addEventListener("drop", e => loadFile(e.dataTransfer.files[0]));
+})();
+</script>
+</body>
+</html>

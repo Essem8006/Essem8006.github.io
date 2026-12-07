@@ -1,0 +1,206 @@
+/* Old timey text font */
+@import url("https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Pirata+One&display=swap");
+
+/* X marks the spot font */
+@import url("https://fonts.googleapis.com/css2?family=Finger+Paint&display=swap");
+
+.box {
+    /* Re-point the shared tokens from styles.css so everything that already
+       uses them (.species, .facts, .status...) reads as ink on paper */
+    --ink: #3b2410;                       /* iron-gall ink brown */
+    --ink-soft: #6b4a2b;
+
+    /* AI generated tear patterns with two layers of fractal noise. Raise `scale` for rougher edges,
+       lower `baseFrequency` for bigger tears. The shadow uses the same big tear, blurred. */
+    --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' seed='11' result='big'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='big' scale='100' xChannelSelector='R' yChannelSelector='G' result='torn'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09' numOctaves='3' seed='4' result='fine'/%3E%3CfeDisplacementMap in='torn' in2='fine' scale='14' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='white' filter='url(%23t)'/%3E%3C/svg%3E");
+    --torn-shadow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cfilter id='s' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' seed='11' result='big'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='big' scale='100' xChannelSelector='R' yChannelSelector='G' result='torn'/%3E%3CfeGaussianBlur in='torn' stdDeviation='8'/%3E%3C/filter%3E%3Crect x='2%25' y='2%25' width='96%25' height='96%25' fill='white' filter='url(%23s)'/%3E%3C/svg%3E");
+
+    position: relative;
+    isolation: isolate;        /* keeps the paper layers behind the content */
+    max-width: 70ch;
+    padding: 3rem 3.25rem;     /* keeps text clear of the torn edge */
+    color: var(--ink);
+    font-family: "IM Fell English", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.6;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+            radial-gradient(
+                ellipse at center,
+                transparent 50%,
+                rgba(120, 70, 20, 0.25) 78%, /* corners */
+                rgba(70, 42, 5, 0.6) 100% /* extreme corners */
+            ),
+            radial-gradient(circle at 18% 22%, rgba(110, 65, 15, 0.18) 0 8%, transparent 14%),
+            radial-gradient(circle at 82% 75%, rgba(110, 65, 15, 0.14) 0 10%, transparent 17%),
+            url("paper_texture.jpg") center / cover no-repeat,
+            #d9bf8c; /* backup */
+        box-shadow: inset 0 0 2.5rem rgba(60, 30, 5, 0.55);
+        -webkit-mask: var(--torn) 0 0 / 100% 100% no-repeat;
+        mask: var(--torn) 0 0 / 100% 100% no-repeat;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: rgba(25, 0, 30, 0.55); /* shadow */
+        transform: translate(8px, 12px);
+        -webkit-mask: var(--torn-shadow) 0 0 / 100% 100% no-repeat;
+        mask: var(--torn-shadow) 0 0 / 100% 100% no-repeat;
+    }
+
+    & :is(h1, h2, h3) {
+        margin-top: 0;
+        font-family: "Pirata One", system-ui;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+    }
+
+    & p {
+        font-weight: bold;
+    }
+
+    &::selection {
+        background-color: var(--accent);
+        color: #f3e6c8;
+    }
+}
+
+.button1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: x-large;
+    text-decoration: none;
+    font-weight: bold;
+
+    /* dashed arrow */
+    &::before {
+        --trail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 10'%3E%3Cpath d='M 0 5 C 7 -1 19 1 21 5 C 23 9 35 10 41 5' fill='none' stroke='black' stroke-width='2' stroke-dasharray='5 3'/%3E%3Cpath d='M40 0L50 5L40 10z'/%3E%3C/svg%3E");
+        content: "";
+        order: 1;
+        width: 3em;
+        height: 0.6em;
+        background: var(--text);
+        -webkit-mask: var(--trail) center / contain no-repeat;
+        mask: var(--trail) center / contain no-repeat;
+    }
+
+    /* x marks the spot*/
+    &::after {
+        content: "X";
+        order: 2;
+        font-family: "Finger Paint", sans-serif;
+        color: var(--accent);
+        font-size: xx-large;
+        transition: transform 0.2s;
+    }
+
+    &:hover {
+        &::after {
+            transform: scale(2);
+        }
+    }
+}
+
+.button2 {
+    position: relative;
+    border: none;
+    border-radius: 999px;
+    padding: 0.75rem 1.5rem;
+    color: var(--ink);
+    font: 600 0.92rem/1 system-ui, sans-serif;
+    cursor: pointer;
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(143, 227, 255, 0.18), transparent 70%),
+        rgba(255, 255, 255, 0.04);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55),     /* thin bright rim */
+        inset 0 0 6px rgba(255, 255, 255, 0.25);      /* rim fading inwards */
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    /* main glint */
+    &::before {
+        content: "";
+        position: absolute;
+        top: 18%;
+        left: 10%;
+        width: 1.1rem;
+        height: 0.35rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        transform: rotate(-12deg);
+        pointer-events: none;
+    }
+
+    /* small second glint */
+    &::after {
+        content: "";
+        position: absolute;
+        top: 20%;
+        left: calc(10% + 1.35rem);
+        width: 0.3rem;
+        height: 0.3rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.7);
+        pointer-events: none;
+    }
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+            inset 0 0 14px rgba(255, 255, 255, 0.35);
+    }
+
+    &:active {
+        transform: scale(0.94);   /* a little squish, like it's about to pop */
+    }
+
+    &:focus-visible {
+        border-radius: 999px;     /* your global :focus-visible sets 4px, which would square it off */
+    }
+}
+
+/* Gentle bobbing on hover, to live up to "buoyancy" */
+@media (prefers-reduced-motion: no-preference) {
+    .button2:hover {
+        animation: bubble-bob 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes bubble-bob {
+    0%, 100% { transform: translateY(-2px) scale(1, 1); }
+    50%      { transform: translateY(-4px) scale(1.02, 0.98); }
+}
+
+.link {
+    margin-top: 0;
+    display: inline-block;
+    margin-top: 1.1rem;
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+
+    &:hover {
+        text-decoration-thickness: 4px;
+        text-decoration-style: solid;
+    }
+}
+
+@media (max-width: 600px) {
+    .box {
+        padding: 2rem 1.75rem;
+    }
+}
