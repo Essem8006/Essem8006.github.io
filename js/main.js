@@ -364,67 +364,29 @@ document.getElementById("toTop").addEventListener("click", function () {
                 .forEach(function (k) { out[k] = +animConfig[k].toFixed(3); });
             console.log(JSON.stringify(out, null, 4));
         } }, "fn").name("Log values");
-
-        if (bandUniforms) {
-            var eye = gui.addFolder("Eye");
-            eye.add(bandUniforms.uEyePos.value, "x", 0, 1, 0.001).name("Along body");
-            eye.add(bandUniforms.uEyePos.value, "y", 0, 1, 0.001).name("Up body");
-            eye.add(bandUniforms.uEyeRadii.value, "x", 0, 0.1, 0.001).name("Pupil size");
-            eye.add(bandUniforms.uEyeRadii.value, "y", 0, 0.1, 0.001).name("Iris size");
-            eye.add(bandUniforms.uEyeRadii.value, "z", 0, 0.1, 0.001).name("Ring size");
-            eye.add({ fn: function () {
-                var p = bandUniforms.uEyePos.value, r = bandUniforms.uEyeRadii.value;
-                console.log("x: " + p.x.toFixed(3) + ", y: " + p.y.toFixed(3) +
-                            ", pupil: " + r.x.toFixed(3) + ", iris: " + r.y.toFixed(3) + ", ring: " + r.z.toFixed(3));
-            } }, "fn").name("Log eye");
-        }
     }
 
-    // Stripes run from tail (0) to head (1). Each edge is where the next colour starts.
-    // If the pattern comes out back to front, reverse the colours list.
     var bands = {
         axis: "x",
         up: "y",
 
-        // Stripe shape
-        curve: 0.35,        // how much the stripes bow toward the head (0 = straight, negative bows the other way)
-        curveCentre: 0.5,   // height where the bow sits furthest forward (0 = bottom, 1 = top)
-        slant: -0.1,
-        soft: 0.03,
-        wobble: 0.015,      // irregularity of the edges (0 = smooth arcs)
+        // Orange body that turns yellow toward the edges of the fish
+        body: "#F07A1A",
+        edge: "#F5C518",
+        edgeCentre: { x: 0.55, y: 0.5 },  // where the orange is deepest (0..1 along / up the fish)
+        edgeFrom: 0.55,     // distance from that centre where yellow starts (1 = edge of the bounds)
+        edgeTo: 0.9,        // ...and where it's fully yellow
+        edgeNose: 0.5,      // 0 = no yellow at the nose, 1 = as much as at the other edges
+        wobble: 0.03,       // irregularity of the orange/yellow boundary (0 = smooth)
         wobbleScale: 1.0,   // bigger = tighter, more frequent wiggles
+        edgeTop: 1.4,       // 1 = same as the other edges, higher = yellow reaches further down from the top
 
-        // Tail (0) to head (1), measured along the middle of the fish
-        colors: [
-            "#0A0F1E",  // tail fin
-            "#F5C518",  // yellow just before the tail
-            "#0B1A3A",  // navy
-            "#F4F1E6",  // white (turns yellow higher up)
-            "#0A0F1E",  // black
-            "#F4F1E6",  // white
-            "#0B1A3A",  // navy
-            "#F4F1E6",  // white
-            "#0B1A3A",  // navy
-            "#F4F1E6",  // white
-            "#0B1A3A",  // navy band behind the eye
-            "#F4F1E6"   // white face
-        ],
-        edges: [0.17, 0.25, 0.32, 0.40, 0.46, 0.52, 0.60, 0.68, 0.74, 0.81, 0.86],
-
-        // Thin pale lines along the stripe edges
-        lineColor: "#BFE3FF",
-        lineWidth: 0.004,
-
-        // Light stripes turn yellow toward the top and the tail
-        yellow: "#F5C518",
-        yellowFrom: 0.55,   // height where the change starts...
-        yellowTo: 0.75,     // ...and where it's fully yellow
-        yellowRear: 0.35,   // how much lower the change reaches at the tail end
-
-        // Dark belly at the back
-        belly: "#0B1A3A",
-        bellyLine: 0.18,    // height of the belly's top edge at the nose
-        bellyRise: 0.25,    // how much higher that edge sits at the tail
+        // Scales: subtle per-scale colour variety. Size is a fraction of the fish's length.
+        scaleSize: 0.02,
+        scaleVariety: 0.08, // random brightness difference between scales
+        scaleTint: 0.15,    // how far some scales drift toward the edge colour
+        scaleShade: 0.12,   // darkening along each scale's rear edge
+        scaleOnFins: 0.3,   // how much of the pattern remains where the fish is fully yellow
 
         eye: {
             x: 0.816,              // 0 = tail end, 1 = nose end
@@ -440,11 +402,10 @@ document.getElementById("toTop").addEventListener("click", function () {
 
     // Plain number settings and the shader uniforms they drive
     var bandUniformNames = {
-        curve: "uCurve", curveCentre: "uCurveCentre", slant: "uSlant",
-        wobble: "uWobble", wobbleScale: "uWobbleScale", soft: "uSoft",
-        lineWidth: "uLineWidth",
-        yellowFrom: "uYellowFrom", yellowTo: "uYellowTo", yellowRear: "uYellowRear",
-        bellyLine: "uBellyLine", bellyRise: "uBellyRise"
+        edgeFrom: "uEdgeFrom", edgeTo: "uEdgeTo", edgeNose: "uEdgeNose", edgeTop: "uEdgeTop",
+        wobble: "uWobble", wobbleScale: "uWobbleScale",
+        scaleSize: "uScaleSize", scaleVariety: "uScaleVariety", scaleTint: "uScaleTint",
+        scaleShade: "uScaleShade", scaleOnFins: "uScaleOnFins"
     };
 
     function makeBandMaterial(geometry) {
@@ -452,84 +413,82 @@ document.getElementById("toTop").addEventListener("click", function () {
         var box = geometry.boundingBox;
         console.log("fish bounds:", box.min, box.max);
         var b = bands, e = bands.eye;
-        if (b.edges.length !== b.colors.length - 1) console.warn("bands: edges must be one shorter than colors");
         function col(c) { return new THREE.Color(c); }
 
         var uniforms = {
-            uMin:      { value: box.min[b.axis] },
-            uMax:      { value: box.max[b.axis] },
-            uUpMin:    { value: box.min[b.up] },
-            uUpMax:    { value: box.max[b.up] },
-            uEdges:    { value: b.edges.slice() },
-            uColors:   { value: b.colors.map(col) },
-            uLineColor:{ value: col(b.lineColor) },
-            uYellow:   { value: col(b.yellow) },
-            uBelly:    { value: col(b.belly) },
-            uEyePos:   { value: new THREE.Vector2(e.x, e.y) },
-            uEyeRadii: { value: new THREE.Vector3(e.pupil, e.iris, e.ring) },
-            uEyeRing:  { value: col(e.ringColor) },
-            uEyeIris:  { value: col(e.irisColor) },
-            uEyePupil: { value: col(e.pupilColor) }
+            uMin:        { value: box.min[b.axis] },
+            uMax:        { value: box.max[b.axis] },
+            uUpMin:      { value: box.min[b.up] },
+            uUpMax:      { value: box.max[b.up] },
+            uBody:       { value: col(b.body) },
+            uEdge:       { value: col(b.edge) },
+            uEdgeCentre: { value: new THREE.Vector2(b.edgeCentre.x, b.edgeCentre.y) },
+            uEyePos:     { value: new THREE.Vector2(e.x, e.y) },
+            uEyeRadii:   { value: new THREE.Vector3(e.pupil, e.iris, e.ring) },
+            uEyeRing:    { value: col(e.ringColor) },
+            uEyeIris:    { value: col(e.irisColor) },
+            uEyePupil:   { value: col(e.pupilColor) }
         };
         Object.keys(bandUniformNames).forEach(function (k) {
             uniforms[bandUniformNames[k]] = { value: b[k] };
         });
 
         var header = [
-            "#define BAND_COUNT " + b.colors.length,
             "uniform float uMin, uMax, uUpMin, uUpMax;",
-            "uniform float uCurve, uCurveCentre, uSlant, uWobble, uWobbleScale, uSoft;",
-            "uniform float uEdges[BAND_COUNT - 1];",
-            "uniform vec3 uColors[BAND_COUNT];",
-            "uniform vec3 uLineColor;",
-            "uniform float uLineWidth;",
-            "uniform vec3 uYellow;",
-            "uniform float uYellowFrom, uYellowTo, uYellowRear;",
-            "uniform vec3 uBelly;",
-            "uniform float uBellyLine, uBellyRise;",
+            "uniform vec3 uBody, uEdge;",
+            "uniform vec2 uEdgeCentre;",
+            "uniform float uEdgeFrom, uEdgeTo, uEdgeNose, uEdgeTop, uWobble, uWobbleScale;",
+            "uniform float uScaleSize, uScaleVariety, uScaleTint, uScaleShade, uScaleOnFins;",
             "uniform vec2 uEyePos;",
             "uniform vec3 uEyeRadii;",
             "uniform vec3 uEyeRing, uEyeIris, uEyePupil;",
-            "varying vec2 vSide;"
+            "varying vec2 vSide;",
+
+            // Hand-painted wobble from three sine waves, so the colour change isn't a perfect oval
+            "float edgeWobble(vec2 uv) {",
+            "    float w = sin(uv.y * 9.0 * uWobbleScale + uv.x * 3.0)",
+            "            + 0.6 * sin(uv.y * 17.0 * uWobbleScale - uv.x * 7.0 + 1.7)",
+            "            + 0.3 * sin(uv.x * 23.0 * uWobbleScale + uv.y * 5.0 + 4.1);",
+            "    return w * uWobble;",
+            "}",
+            // A stable random number per scale
+            "float scaleHash(vec2 p) {",
+            "    p = fract(p * vec2(123.34, 456.21));",
+            "    p += dot(p, p + 45.32);",
+            "    return fract(p.x * p.y);",
+            "}"
         ].join("\n");
 
         var paint = [
             // Where this point sits on the fish's side: x 0 = tail, 1 = nose; y 0 = bottom, 1 = top
             "vec2 fishUV = vec2((vSide.x - uMin) / (uMax - uMin), (vSide.y - uUpMin) / (uUpMax - uUpMin));",
 
-            // Hand-painted wobble from three sine waves at awkward frequencies
-            "float wob = sin(fishUV.y * 9.0 * uWobbleScale + fishUV.x * 3.0)",
-            "          + 0.6 * sin(fishUV.y * 17.0 * uWobbleScale - fishUV.x * 7.0 + 1.7)",
-            "          + 0.3 * sin(fishUV.y * 31.0 * uWobbleScale + fishUV.x * 11.0 + 4.1);",
-            "wob *= uWobble;",
+            // Distance from the orange centre, scaled so each edge of the bounds sits at 1.
+            // The nose side is stretched by edgeNose so less yellow reaches the face.
+            "vec2 fromCentre = fishUV - uEdgeCentre;",
+            "float spanX = fromCentre.x < 0.0 ? uEdgeCentre.x : (1.0 - uEdgeCentre.x) / max(uEdgeNose, 0.001);",
+            "float spanY = fromCentre.y < 0.0 ? uEdgeCentre.y : (1.0 - uEdgeCentre.y) / max(uEdgeTop, 0.001);",
+            "float edgeD = length(fromCentre / max(vec2(spanX, spanY), vec2(0.001)));",
+            "float edgeMask = smoothstep(uEdgeFrom, uEdgeTo, edgeD + edgeWobble(fishUV));",
+            "vec3 band = mix(uBody, uEdge, edgeMask);",
+            // Scales: rows of overlapping scales, every other row offset by half a scale.
+            // Measured in model units both ways so they stay round on a tall or long fish.
+            "vec2 scaleP = vSide / ((uMax - uMin) * uScaleSize);",
+            // Fade the pattern out once scales shrink to a couple of pixels, so it doesn't shimmer
+            "float scaleFade = 1.0 - smoothstep(0.35, 0.7, max(fwidth(scaleP.x), fwidth(scaleP.y)));",
+            "scaleP.x += mod(floor(scaleP.y), 2.0) * 0.5;",
+            "vec2 scaleCell = floor(scaleP);",
+            "vec2 scaleF = fract(scaleP);",
+            "float scaleRnd = scaleHash(scaleCell);",
+            // Each scale is anchored on its head side; its rounded free edge faces the tail
+            "float scaleArc = length(vec2(1.0 - scaleF.x, (scaleF.y - 0.5) * 1.3));",
+            "float scaleRim = smoothstep(0.55, 1.0, scaleArc);",
+            "float scaleAmt = scaleFade * mix(1.0, uScaleOnFins, edgeMask);",
+            "band = mix(band, uEdge, scaleRnd * scaleRnd * uScaleTint * scaleAmt);",
+            "band *= 1.0 + (scaleRnd - 0.5) * 2.0 * uScaleVariety * scaleAmt;",
+            "band *= 1.0 - scaleRim * uScaleShade * scaleAmt;",
 
-            // Bend the stripes: bow toward the head, lean, then wobble
-            "float dy = fishUV.y - uCurveCentre;",
-            "float stripeS = fishUV.x + uCurve * dy * dy + uSlant * dy + wob;",
-
-            // Stripes, and how close this point is to any stripe edge
-            "float aa = fwidth(stripeS) + uSoft;",
-            "vec3 band = uColors[0];",
-            "float edgeLine = 0.0;",
-            "for (int i = 0; i < BAND_COUNT - 1; i++) {",
-            "    band = mix(band, uColors[i + 1], smoothstep(uEdges[i] - aa, uEdges[i] + aa, stripeS));",
-            "    edgeLine = max(edgeLine, 1.0 - smoothstep(uLineWidth - aa, uLineWidth + aa, abs(stripeS - uEdges[i])));",
-            "}",
-
-            // Light stripes turn yellow toward the top and the tail
-            "float lightness = dot(band, vec3(0.2126, 0.7152, 0.0722));",
-            "float yellowMask = smoothstep(uYellowFrom, uYellowTo, fishUV.y + uYellowRear * (1.0 - fishUV.x) + wob);",
-            "band = mix(band, uYellow, yellowMask * smoothstep(0.4, 0.8, lightness));",
-
-            // Dark belly, its top edge rising toward the tail
-            "float bellyEdge = fishUV.y - (uBellyLine + uBellyRise * (1.0 - fishUV.x) + wob);",
-            "float bellyAA = fwidth(bellyEdge);",
-            "band = mix(band, uBelly, 1.0 - smoothstep(-bellyAA, bellyAA, bellyEdge));",
-
-            // Pale edge lines go on last so they carry on across the belly, as in the photo
-            "band = mix(band, uLineColor, edgeLine * step(0.0001, uLineWidth));",
-
-            // Eye: ring, then iris, then pupil
+            // Eye: ring, then iris, then pupil (unchanged)
             "vec2 eyeAt = vec2(mix(uMin, uMax, uEyePos.x), mix(uUpMin, uUpMax, uEyePos.y));",
             "float eyeD = distance(vSide, eyeAt) / (uMax - uMin);",
             "float eyeAA = fwidth(eyeD);",
@@ -540,7 +499,7 @@ document.getElementById("toTop").addEventListener("click", function () {
             "diffuseColor.rgb *= band;"
         ].join("\n");
 
-        var mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.05 });
+        var mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.3 });
         mat.onBeforeCompile = function (shader) {
             Object.assign(shader.uniforms, uniforms);
 
@@ -557,75 +516,6 @@ document.getElementById("toTop").addEventListener("click", function () {
         return mat;
     }
 
-    function makeBandMaterial(geometry) {
-        geometry.computeBoundingBox();
-        var box = geometry.boundingBox;
-        console.log("fish bounds:", box.min, box.max);
-        var e = bands.eye;
-
-        var uniforms = {
-            uMin:      { value: box.min[bands.axis] },
-            uMax:      { value: box.max[bands.axis] },
-            uUpMin:    { value: box.min[bands.up] },
-            uUpMax:    { value: box.max[bands.up] },
-            uSlant:    { value: bands.slant },
-            uSoft:     { value: bands.soft },
-            uEdges:    { value: bands.edges.slice() },
-            uColors:   { value: bands.colors.map(function (c) { return new THREE.Color(c); }) },
-            uEyePos:   { value: new THREE.Vector2(e.x, e.y) },
-            uEyeRadii: { value: new THREE.Vector3(e.pupil, e.iris, e.ring) },
-            uEyeRing:  { value: new THREE.Color(e.ringColor) },
-            uEyeIris:  { value: new THREE.Color(e.irisColor) },
-            uEyePupil: { value: new THREE.Color(e.pupilColor) }
-        };
-
-        var mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.05 });
-        mat.onBeforeCompile = function (shader) {
-            Object.assign(shader.uniforms, uniforms);
-
-            shader.vertexShader = shader.vertexShader
-                .replace("#include <common>",
-                    "#include <common>\n" +
-                    "uniform float uMin, uMax, uSlant;\n" +
-                    "varying float vBand;\n" +
-                    "varying vec2 vSide;")
-                .replace("#include <begin_vertex>",
-                    "#include <begin_vertex>\n" +
-                    // rest-pose position seen from the side: (along the body, up the body)
-                    "vSide = vec2(position." + bands.axis + ", position." + bands.up + ");\n" +
-                    "vBand = (vSide.x + vSide.y * uSlant - uMin) / (uMax - uMin);");
-
-            shader.fragmentShader = shader.fragmentShader
-                .replace("#include <common>",
-                    "#include <common>\n" +
-                    "uniform float uMin, uMax, uUpMin, uUpMax, uSoft;\n" +
-                    "uniform float uEdges[6];\n" +
-                    "uniform vec3 uColors[7];\n" +
-                    "uniform vec2 uEyePos;\n" +
-                    "uniform vec3 uEyeRadii;\n" +       // x = pupil, y = iris, z = outer ring
-                    "uniform vec3 uEyeRing, uEyeIris, uEyePupil;\n" +
-                    "varying float vBand;\n" +
-                    "varying vec2 vSide;")
-                .replace("#include <color_fragment>",
-                    "#include <color_fragment>\n" +
-                    // stripes
-                    "vec3 band = uColors[0];\n" +
-                    "for (int i = 0; i < 6; i++) {\n" +
-                    "    band = mix(band, uColors[i + 1], smoothstep(uEdges[i] - uSoft, uEdges[i] + uSoft, vBand));\n" +
-                    "}\n" +
-                    // eye: distance from the eye centre, measured in body lengths
-                    "vec2 eyeAt = vec2(mix(uMin, uMax, uEyePos.x), mix(uUpMin, uUpMax, uEyePos.y));\n" +
-                    "float d = distance(vSide, eyeAt) / (uMax - uMin);\n" +
-                    "float aa = fwidth(d);\n" +          // crisp edges at any distance
-                    "band = mix(band, uEyeRing,  1.0 - smoothstep(uEyeRadii.z - aa, uEyeRadii.z + aa, d));\n" +
-                    "band = mix(band, uEyeIris,  1.0 - smoothstep(uEyeRadii.y - aa, uEyeRadii.y + aa, d));\n" +
-                    "band = mix(band, uEyePupil, 1.0 - smoothstep(uEyeRadii.x - aa, uEyeRadii.x + aa, d));\n" +
-                    "diffuseColor.rgb *= band;");
-        };
-        mat.userData.bandUniforms = uniforms;
-        return mat;
-    }
-    
     var heroBands;
     new GLTFLoader().load('CurrentAngelFish.glb', (gltf) => {
         hero = gltf.scene;
